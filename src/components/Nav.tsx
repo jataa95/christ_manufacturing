@@ -9,7 +9,9 @@ export function Nav() {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setSolid(window.scrollY > window.innerHeight * 0.85);
+    const hero = document.getElementById("top");
+    // Turn solid once the hero (which is pinned and taller than the screen on desktop) has scrolled away.
+    const onScroll = () => setSolid(hero ? hero.getBoundingClientRect().bottom < 90 : window.scrollY > window.innerHeight * 0.85);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);

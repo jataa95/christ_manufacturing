@@ -1,16 +1,25 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { site, wa } from "@/content/site";
-import { Arrow } from "./Mark";
 
-const services = ["Samples", "Bulk production", "Quality finishing"];
+const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const range = (p: number, a: number, b: number) => clamp((p - a) / (b - a));
+const easeIn = (t: number) => t * t * t;
 
+/**
+ * Desktop: a pinned scene. "CHRIST" is cut out of a black plate with the studio video wall playing through the
+ * letters; scrolling pushes the camera through the "I" until the plate is gone and the full wall is revealed, then the
+ * headline arrives. Mobile keeps the full-bleed video hero.
+ */
 export function Hero() {
-  const stage = useRef<HTMLDivElement>(null);
   const root = useRef<HTMLElement>(null);
+  const scene = useRef<HTMLDivElement>(null);
+  const plate = useRef<HTMLDivElement>(null);
+  const pivot = useRef<HTMLSpanElement>(null);
+  const [revealed, setRevealed] = useState(false);
 
-  // Desktop and mobile each have their own hero video; only the visible one gets a source, so the other never downloads.
+  // Only the visible layout's video gets a source, so the other never downloads.
   useEffect(() => {
     const mq = window.matchMedia("(min-width: 901px)");
     const load = () => {
@@ -28,75 +37,110 @@ export function Hero() {
     return () => mq.removeEventListener("change", load);
   }, []);
 
-  // Gentle pointer parallax on the video (desktop, motion allowed).
+  // Scroll-driven zoom through the wordmark.
   useEffect(() => {
-    const el = stage.current;
-    if (!el || window.matchMedia("(prefers-reduced-motion: reduce), (pointer: coarse)").matches) return;
-    let raf = 0;
-    const onMove = (e: PointerEvent) => {
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(() => {
-        const x = e.clientX / window.innerWidth - 0.5;
-        const y = e.clientY / window.innerHeight - 0.5;
-        el.style.setProperty("--px", x.toFixed(3));
-        el.style.setProperty("--py", y.toFixed(3));
-      });
+    const sec = scene.current;
+    const pl = plate.current;
+    const pv = pivot.current;
+    if (!sec || !pl || !pv) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    const setOrigin = () => {
+      const a = pl.getBoundingClientRect();
+      const b = pv.getBoundingClientRect();
+      // Aim at the I's stem so the push lands inside the stroke.
+      pl.style.transformOrigin = `${b.left - a.left + b.width * 0.5}px ${b.top - a.top + b.height * 0.55}px`;
     };
-    window.addEventListener("pointermove", onMove, { passive: true });
+
+    let raf = 0;
+    const frame = () => {
+      raf = 0;
+      if (sec.offsetParent === null) return;
+      const r = sec.getBoundingClientRect();
+      const p = reduced ? 1 : clamp(-r.top / (r.height - window.innerHeight));
+      const z = easeIn(range(p, 0.02, 0.62));
+      pl.style.transform = `scale(${1 + z * 90})`;
+      pl.style.opacity = String(1 - range(p, 0.5, 0.62));
+      sec.style.setProperty("--intro", String(1 - range(p, 0, 0.12)));
+      sec.style.setProperty("--shade", String(range(p, 0.5, 0.75)));
+      sec.style.setProperty("--wall", String(1.12 - 0.12 * range(p, 0, 0.7)));
+      setRevealed(p > 0.66);
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(frame);
+    };
+    const reset = () => {
+      pl.style.transform = "none";
+      setOrigin();
+      frame();
+    };
+
+    void document.fonts.ready.then(reset);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", reset);
     return () => {
       cancelAnimationFrame(raf);
-      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", reset);
     };
   }, []);
 
   return (
     <section id="top" ref={root} className="hero" aria-label="Introduction">
       {/* Desktop */}
-      <div className="hero__grid">
-        <div className="hero__copy">
-          <p className="hero__eyebrow">
-            <span className="hero__dot" aria-hidden="true" />
-            Now taking samples &amp; bulk orders
-          </p>
-          <h1 className="hero__title">
-            <span className="line"><span>Your idea,</span></span>
-            <span className="line"><span>cut, sewn</span></span>
-            <span className="line">
-              <span>
-                &amp; <em className="script">finished.</em>
-              </span>
+      <div ref={scene} className={`dhero ${revealed ? "dhero--in" : ""}`}>
+        <div className="dhero__pin">
+          <video
+            className="dhero__wall"
+            data-src="/media/hero-wall.mp4"
+            poster="/media/hero-wall-poster.webp"
+            muted
+            loop
+            playsInline
+            preload="auto"
+            aria-hidden="true"
+          />
+          <div className="dhero__shade" aria-hidden="true" />
+
+          <div ref={plate} className="dhero__plate" aria-hidden="true">
+            <span className="dhero__word">
+              CHR<span ref={pivot}>I</span>ST
             </span>
-          </h1>
-          <p className="hero__lede">
-            A premium clothing manufacturer for fashion brands. From your first sample to your full drop, made by hand on
-            our floor in {site.city}.
-          </p>
-          <div className="hero__actions">
-            <a className="btn btn--light" href={wa()} target="_blank" rel="noopener noreferrer">
-              Start a sample <Arrow />
-            </a>
-            <a className="link-caps hero__link" href="#pieces">
-              See the work
+          </div>
+
+          <div className="dhero__intro" aria-hidden="true">
+            <span>Premium clothing manufacturing</span>
+            <span className="dhero__scroll">
+              Scroll <i />
+            </span>
+            <span>
+              {site.city}, {site.country}
+            </span>
+          </div>
+
+          <div className="dhero__content">
+            <p className="dhero__eyebrow">Premium clothing manufacturing</p>
+            <h1 className="dhero__title">
+              <span className="line"><span>Where ideas</span></span>
+              <span className="line"><span>become clothing</span></span>
+            </h1>
+            <p className="dhero__lede">
+              Samples, bulk production and quality finishing for fashion brands, made by hand on our floor in {site.city}.
+            </p>
+            <a className="btn btn--ghost dhero__btn" href={wa()} target="_blank" rel="noopener noreferrer" tabIndex={revealed ? 0 : -1}>
+              Start a sample
             </a>
           </div>
-          <ol className="hero__services">
-            {services.map((s, i) => (
-              <li key={s}>
-                <span>0{i + 1}</span>
-                {s}
-              </li>
-            ))}
-          </ol>
-        </div>
 
-        <div className="hero__stage" ref={stage}>
-          <figure className="hero__film">
-            <video data-src="/media/hero.mp4" poster="/media/hero-poster.webp" muted loop playsInline preload="auto" />
-            <figcaption className="hero__live">
-              <span className="hero__dot" aria-hidden="true" />
-              Live from the floor · {site.city}
-            </figcaption>
-          </figure>
+          <div className="dhero__foot">
+            <span>
+              {site.city}, {site.country}
+            </span>
+            <span className="dhero__foot-mid">Samples &nbsp;|&nbsp; Bulk production &nbsp;|&nbsp; Quality finishing</span>
+            <a href={site.tiktok} target="_blank" rel="noopener noreferrer" tabIndex={revealed ? 0 : -1}>
+              {site.tiktokHandle}
+            </a>
+          </div>
         </div>
       </div>
 
