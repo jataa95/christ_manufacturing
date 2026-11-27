@@ -10,10 +10,10 @@ const easeIn = (t: number) => t * t * t;
 /**
  * Desktop: a pinned scene. "CHRIST" is cut out of a black plate with the studio video wall playing through the
  * letters; scrolling pushes the camera through the "I" until the plate is gone and the full wall is revealed, then the
- * headline arrives. Mobile keeps the full-bleed video hero.
+ * headline arrives. Phones get the same scene with a portrait video.
  */
 export function Hero() {
-  const root = useRef<HTMLElement>(null);
+  const video = useRef<HTMLVideoElement>(null);
   const scene = useRef<HTMLDivElement>(null);
   const plate = useRef<HTMLDivElement>(null);
   const pivot = useRef<HTMLSpanElement>(null);
@@ -21,22 +21,20 @@ export function Hero() {
   const subline = useRef<HTMLSpanElement>(null);
   const [revealed, setRevealed] = useState(false);
 
-  // Only the visible layout's video gets a source, so the other never downloads.
+  // Phones get the portrait floor clip, wider screens the three-panel wall; swap if the breakpoint changes.
   useEffect(() => {
-    const mq = window.matchMedia("(min-width: 901px)");
-    const load = () => {
-      root.current?.querySelectorAll<HTMLVideoElement>("video[data-src]").forEach((v) => {
-        if (v.offsetParent === null) {
-          v.pause();
-          return;
-        }
-        if (!v.getAttribute("src")) v.src = v.dataset.src!;
-        void v.play().catch(() => {});
-      });
+    const v = video.current;
+    if (!v) return;
+    const mq = window.matchMedia("(max-width: 900px)");
+    const pick = () => {
+      const src = mq.matches ? "/media/hero-floor.mp4" : "/media/hero-wall.mp4";
+      v.poster = mq.matches ? "/media/hero-floor-poster.webp" : "/media/hero-wall-poster.webp";
+      if (v.getAttribute("src") !== src) v.src = src;
+      void v.play().catch(() => {});
     };
-    load();
-    mq.addEventListener("change", load);
-    return () => mq.removeEventListener("change", load);
+    pick();
+    mq.addEventListener("change", pick);
+    return () => mq.removeEventListener("change", pick);
   }, []);
 
   // Scroll-driven zoom through the wordmark.
@@ -99,14 +97,12 @@ export function Hero() {
   }, []);
 
   return (
-    <section id="top" ref={root} className="hero" aria-label="Introduction">
-      {/* Desktop */}
+    <section id="top" className="hero" aria-label="Introduction">
       <div ref={scene} className={`dhero ${revealed ? "dhero--in" : ""}`}>
         <div className="dhero__pin">
           <video
+            ref={video}
             className="dhero__wall"
-            data-src="/media/hero-wall.mp4"
-            poster="/media/hero-wall-poster.webp"
             muted
             loop
             playsInline
@@ -162,32 +158,6 @@ export function Hero() {
         </div>
       </div>
 
-      {/* Mobile */}
-      <div className="mhero">
-        <video className="mhero__video" data-src="/media/hero-floor.mp4" poster="/media/hero-floor-poster.webp" muted loop playsInline preload="auto" aria-hidden="true" />
-        <div className="mhero__shade" aria-hidden="true" />
-        <div className="mhero__content">
-          <p className="mhero__eyebrow">Premium clothing manufacturing</p>
-          <h1 className="mhero__title">
-            <span className="line"><span>Where ideas</span></span>
-            <span className="line"><span>become clothing</span></span>
-          </h1>
-          <p className="mhero__lede">
-            Samples, bulk production and quality finishing for fashion brands, made by hand on our floor in {site.city}.
-          </p>
-          <a className="btn btn--ghost" href={wa()} target="_blank" rel="noopener noreferrer">
-            Start a sample
-          </a>
-        </div>
-        <div className="mhero__foot">
-          <span>
-            {site.city}, {site.country}
-          </span>
-          <a href={site.tiktok} target="_blank" rel="noopener noreferrer">
-            {site.tiktokHandle}
-          </a>
-        </div>
-      </div>
     </section>
   );
 }
