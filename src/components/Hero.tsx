@@ -17,6 +17,8 @@ export function Hero() {
   const scene = useRef<HTMLDivElement>(null);
   const plate = useRef<HTMLDivElement>(null);
   const pivot = useRef<HTMLSpanElement>(null);
+  const word = useRef<HTMLSpanElement>(null);
+  const subline = useRef<HTMLSpanElement>(null);
   const [revealed, setRevealed] = useState(false);
 
   // Only the visible layout's video gets a source, so the other never downloads.
@@ -45,6 +47,16 @@ export function Hero() {
     if (!sec || !pl || !pv) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+    // Size MANUFACTURING so it spans exactly the width of CHRIST.
+    const fit = () => {
+      const w = word.current;
+      const m = subline.current;
+      if (!w || !m) return;
+      m.style.fontSize = "100px";
+      const ratio = w.getBoundingClientRect().width / m.getBoundingClientRect().width;
+      m.style.fontSize = `${100 * ratio}px`;
+    };
+
     const setOrigin = () => {
       const a = pl.getBoundingClientRect();
       const b = pv.getBoundingClientRect();
@@ -71,6 +83,7 @@ export function Hero() {
     };
     const reset = () => {
       pl.style.transform = "none";
+      fit();
       setOrigin();
       frame();
     };
@@ -103,8 +116,13 @@ export function Hero() {
           <div className="dhero__shade" aria-hidden="true" />
 
           <div ref={plate} className="dhero__plate" aria-hidden="true">
-            <span className="dhero__word">
-              CHR<span ref={pivot}>I</span>ST
+            <span className="dhero__lockup">
+              <span ref={word} className="dhero__word">
+                CHR<span ref={pivot}>I</span>ST
+              </span>
+              <span ref={subline} className="dhero__sub">
+                MANUFACTURING
+              </span>
             </span>
           </div>
 
