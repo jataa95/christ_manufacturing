@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useState, type FormEvent } from "react";
 import { nav, site, wa } from "@/content/site";
-import { Arrow } from "./Mark";
+import { Button } from "./Button";
 
 const quantities = ["Just a sample", "A small run", "Bulk production", "Not sure yet"];
 
@@ -58,9 +58,9 @@ export function Footer() {
                 </label>
               ))}
             </fieldset>
-            <button className="btn btn--light" type="submit">
-              Send enquiry <Arrow />
-            </button>
+            <Button type="submit" variant="light">
+              Send enquiry
+            </Button>
           </form>
         </div>
 

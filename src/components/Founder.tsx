@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { site, wa } from "@/content/site";
 import { Reveal } from "./Reveal";
+import { Button } from "./Button";
 
 export function Founder() {
   const video = useRef<HTMLVideoElement>(null);
@@ -62,9 +63,9 @@ export function Founder() {
           “You’re gonna love it.”
         </Reveal>
         <Reveal delay={200}>
-          <a className="btn btn--light" href={wa()} target="_blank" rel="noopener noreferrer">
+          <Button href={wa()} external variant="light">
             Bring us your idea
-          </a>
+          </Button>
         </Reveal>
       </div>
     </section>

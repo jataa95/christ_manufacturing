@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { showcase, site } from "@/content/site";
-import { Arrow } from "./Mark";
 import { Reveal } from "./Reveal";
+import { Button } from "./Button";
 
 export function Showcase() {
   return (
@@ -14,12 +14,9 @@ export function Showcase() {
           Drops we have cut, printed and sewn — for our clients and for ourselves.
         </Reveal>
         <Reveal delay={140}>
-          <a className="pill-link" href={site.tiktok} target="_blank" rel="noopener noreferrer">
-            <span className="pill-link__icon">
-              <Arrow />
-            </span>
+          <Button href={site.tiktok} external variant="ghost">
             See more on TikTok
-          </a>
+          </Button>
         </Reveal>
       </header>
 

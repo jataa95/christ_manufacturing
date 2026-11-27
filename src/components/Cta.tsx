@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { wa } from "@/content/site";
 import { Reveal } from "./Reveal";
+import { Button } from "./Button";
 
 export function Cta() {
   return (
@@ -16,9 +17,9 @@ export function Cta() {
           send it over and we will tell you how we would make it.
         </Reveal>
         <Reveal delay={140}>
-          <a className="btn btn--light" href={wa()} target="_blank" rel="noopener noreferrer">
+          <Button href={wa()} external variant="light">
             Start on WhatsApp
-          </a>
+          </Button>
         </Reveal>
       </div>
     </section>

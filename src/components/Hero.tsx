@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { site, wa } from "@/content/site";
+import { Button } from "./Button";
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const range = (p: number, a: number, b: number) => clamp((p - a) / (b - a));
@@ -142,9 +143,9 @@ export function Hero() {
             <p className="dhero__lede">
               Samples, bulk production and quality finishing for fashion brands, made by hand on our floor in {site.city}.
             </p>
-            <a className="btn btn--ghost dhero__btn" href={wa()} target="_blank" rel="noopener noreferrer" tabIndex={revealed ? 0 : -1}>
+            <Button href={wa()} external variant="ghost" className="dhero__btn" tabIndex={revealed ? 0 : -1}>
               Start a sample
-            </a>
+            </Button>
           </div>
 
           <div className="dhero__foot">
