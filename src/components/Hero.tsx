@@ -125,7 +125,8 @@ export function Hero() {
           <div className="dhero__intro" aria-hidden="true">
             <span>Premium clothing manufacturing</span>
             <span className="dhero__scroll">
-              Scroll <i />
+              <b>Scroll</b>
+              <i />
             </span>
             <span>
               {site.city}, {site.country}
